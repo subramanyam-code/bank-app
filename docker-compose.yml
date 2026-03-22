@@ -1,0 +1,36 @@
+services:
+  # Backend service
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    container_name: bank-app-backend
+    ports:
+      - "3001:3001"
+    environment:
+      - NODE_ENV=production
+      - PORT=3001
+      - SUPABASE_URL=${SUPABASE_URL}
+      - SUPABASE_ANON_KEY=${SUPABASE_ANON_KEY}
+      - JWT_SECRET=${JWT_SECRET:-supersecretbankappjwttoken2026}
+    restart: unless-stopped
+    networks:
+      - bank-network
+
+  # Frontend service
+  frontend:
+    build:
+      context: .
+      dockerfile: front-end/Dockerfile
+    container_name: bank-app-frontend
+    ports:
+      - "80:80"
+    restart: unless-stopped
+    networks:
+      - bank-network
+    depends_on:
+      - backend
+
+networks:
+  bank-network:
+    driver: bridge
